@@ -1,0 +1,14 @@
+{
+  "name": "readify-rust",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Readify Rust 版：Tauri 2 + Rust + sherpa-onnx(Kokoro) 的离线 TXT 阅读器",
+  "scripts": {
+    "tauri": "tauri",
+    "ios:init": "tauri ios init",
+    "ios:build": "tauri ios build --target aarch64 --no-sign"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

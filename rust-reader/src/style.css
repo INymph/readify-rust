@@ -1,0 +1,64 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Songti SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--fg);
+  -webkit-user-select: none; user-select: none;
+  transition: background .2s;
+}
+body[data-theme="light"]  { --bg:#fbfaf6; --fg:#22201c; --card:#ffffff; --line:#e6e2d9; --accent:#2e7d5b; --dim:#8a867e; --ghost-bg:#f0ede6; }
+body[data-theme="sepia"]  { --bg:#f4ecd8; --fg:#3a2f1c; --card:#fbf5e4; --line:#e0d3b4; --accent:#8a5a1f; --dim:#8d7d63; --ghost-bg:#ece0c4; }
+body[data-theme="dark"]   { --bg:#14161a; --fg:#d7dbe0; --card:#1d2026; --line:#2b3038; --accent:#5fb98a; --dim:#7d8694; --ghost-bg:#242a33; }
+
+#app { position: fixed; inset: 0; }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; }
+.screen.active { display: flex; }
+.hidden { display: none !important; }
+
+button { font: inherit; cursor: pointer; border-radius: 10px; padding: 8px 12px; border: 1px solid var(--line); background: var(--ghost-bg); color: var(--fg); }
+button:active { opacity: .7; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.ghost { background: transparent; }
+button.ghost.danger { color: #c0392b; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); flex: none; }
+.bar h1, .bar h2 { font-size: 18px; margin: 0; font-weight: 600; }
+.bar h2 { font-size: 16px; }
+.tag { font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #fff; vertical-align: middle; }
+.bar .title { flex: 1; text-align: center; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sub { padding: 8px 16px; font-size: 13px; color: var(--dim); flex: none; }
+.small { font-size: 12px; }
+.dim { color: var(--dim); }
+
+/* 书架 */
+.book-list { list-style: none; margin: 0; padding: 4px 12px 24px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.book-item { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.book-info { flex: 1; min-width: 0; }
+.book-title { font-size: 16px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.empty { padding: 48px 24px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.empty p { margin: 6px 0; }
+
+/* 阅读页 */
+#page {
+  flex: 1; margin: 0; padding: 18px 22px 4px; overflow: hidden;
+  white-space: pre-wrap; word-break: break-word; text-align: justify;
+  font-size: 19px; line-height: 1.9; -webkit-user-select: text; user-select: text;
+  touch-action: pan-y;
+}
+.speak-bar { display: flex; align-items: center; gap: 8px; padding: 6px 14px; flex: none; }
+.speak-bar .small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+.footer { border-bottom: none; border-top: 1px solid var(--line); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.footer button { padding: 8px 10px; font-size: 14px; }
+.page-info { flex: 1; text-align: center; font-size: 12px; color: var(--dim); }
+
+/* 面板 */
+.panel { position: absolute; left: 0; right: 0; bottom: 0; top: 12%; background: var(--bg); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; z-index: 10; }
+.toc-list { margin: 0; padding: 8px 0 24px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.toc-list li { list-style: none; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.toc-list li.current { color: var(--accent); font-weight: 600; }
+.form { padding: 14px 18px 28px; overflow-y: auto; }
+.form label { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 15px; }
+.form input[type="range"] { flex: 1; }
+.form input[type="number"], .form select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+.form input[type="number"] { width: 90px; }
+.form .row { display: flex; align-items: center; gap: 10px; padding: 12px 0; }

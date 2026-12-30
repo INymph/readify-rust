@@ -1,0 +1,90 @@
+name: build-readify-rust-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "rust-reader/**"
+      - ".github/workflows/build-readify-rust-ipa.yml"
+
+defaults:
+  run:
+    working-directory: rust-reader
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 180
+    env:
+      SHERPA_VERSION: "2.0.4"
+      KOKORO_REPO: csukuangfj/kokoro-multi-lang-v1_1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node (Tauri CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Rust with iOS targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install huggingface_hub
+        run: pip install --quiet --upgrade huggingface_hub
+
+      - name: Download Kokoro multi-lang model (Apache-2.0)
+        run: python scripts/download_model.py
+
+      - name: Install Tauri CLI v2
+        run: npm install --no-save @tauri-apps/cli@^2
+
+      - name: Fetch sherpa-onnx iOS xcframework
+        run: |
+          set -e
+          VERSION="$SHERPA_VERSION" bash src-tauri/setup-ios.sh
+          ls -la src-tauri/sherpa-onnx.xcframework
+
+      - name: Init Tauri iOS project
+        run: npx tauri ios init --ci
+
+      - name: Build iOS (unsigned, arm64)
+        run: npx tauri ios build --target aarch64 --no-sign
+
+      - name: Collect IPA
+        run: |
+          set -e
+          OUT="$RUNNER_TEMP/out"
+          rm -rf "$OUT" && mkdir -p "$OUT"
+          IPA="$(find src-tauri/gen/apple -name '*.ipa' -type f | head -n 1 || true)"
+          if [ -n "$IPA" ] && [ -f "$IPA" ]; then
+            cp "$IPA" "$OUT/Readify-unsigned.ipa"
+          else
+            APP="$(find src-tauri/gen/apple -name '*.app' -type d | head -n 1 || true)"
+            if [ -z "$APP" ]; then
+              echo "未找到 .ipa 或 .app，构建产物目录：" >&2
+              find src-tauri/gen/apple -maxdepth 4 -type d >&2 || true
+              exit 1
+            fi
+            mkdir -p "$OUT/Payload"
+            cp -R "$APP" "$OUT/Payload/Readify.app"
+            rm -rf "$OUT/Payload/Readify.app/_CodeSignature"
+            (cd "$OUT" && zip -qry Readify-unsigned.ipa Payload)
+          fi
+          ls -lh "$OUT/Readify-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Readify-rust-unsigned-ipa
+          path: ${{ runner.temp }}/out/Readify-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
